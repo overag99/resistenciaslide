@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="briefing">
+<title>Comportamento Estrutural Longitudinal da Viga-Navio — Balsa-Tanque 74,82 m</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --background: #faf9f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1efe8;
+  --surface-container-high: #e6e2d6;
+  --on-surface: #17181a;
+  --on-surface-variant: #56585c;
+  --outline: #17181a;
+  --outline-variant: #dedad0;
+  --primary: #17181a;
+  --on-primary: #faf9f5;
+  --primary-container: #f2b705;
+  --on-primary-container: #17181a;
+  --secondary: #1f4e5f;
+  --tertiary: #785008;
+  --error: #b42318;
+  --on-error: #ffffff;
+  --positive: #2b6e52;
+  --warning: #d99000;
+  --focus: #1f4e5f;
+
+  --data-1: #1f4e5f;
+  --data-2: #d99000;
+  --data-3: #2b6e52;
+  --data-4: #b84a39;
+  --data-context: #c4bfb2;
+  --highlight-gold-bg: #f5e6c4;
+
+  --font-headline: 'Source Serif 4', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 0.25rem;
+  --badge-radius: 2px;
+
+  --section-rule: 1.5px solid var(--outline);
+  --card-border: 1px solid var(--outline-variant);
+  --heading-tracking: -0.02em;
+  --label-tracking: 0.08em;
+
+  --display-size: clamp(1.75rem, 1.3rem + 2.1vw, 3.1rem);
+  --headline-size: clamp(1.35rem, 1.1rem + 1.15vw, 2.05rem);
+  --subhead-size: clamp(1rem, 0.92rem + 0.38vw, 1.22rem);
+  --body-size: clamp(0.9375rem, 0.88rem + 0.22vw, 1.04rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  height: 100%;
+}
+header { position: static !important; }
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Presentation Shell */
+.deck-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  width: 100%;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.deck-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--surface-container-low);
+  border-bottom: var(--card-border);
+  z-index: 10;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.dossier-pill {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--badge-radius);
+  white-space: nowrap;
+}
+
+.topbar-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--surface-container); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) { background: var(--secondary); border-color: var(--secondary); }
+
+.btn-accent {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--outline);
+}
+.btn-accent:hover:not(:disabled) { background: var(--highlight-gold-bg); }
+
+/* Main Slide Viewport */
+.stage-viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-lg);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.slide-frame {
+  width: 100%;
+  max-width: 1320px;
+  height: 100%;
+  max-height: 760px;
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg) var(--space-xl);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-md);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.slide-frame.active {
+  display: flex;
+  animation: slideEnter var(--dur-short) var(--ease-out);
+}
+
+@keyframes slideEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fullscreen adjustments so entire slide fits seamlessly */
+:fullscreen .deck-shell,
+.deck-shell.is-fs {
+  height: 100vh;
+}
+:fullscreen .stage-viewport,
+.deck-shell.is-fs .stage-viewport {
+  padding: var(--space-sm) var(--space-lg);
+}
+:fullscreen .slide-frame,
+.deck-shell.is-fs .slide-frame {
+  max-width: 1440px;
+  max-height: 100%;
+  height: 100%;
+  padding: var(--space-lg) var(--space-xl);
+}
+
+/* Slide Header */
+.dossier-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-xs);
+  flex-shrink: 0;
+}
+
+.dossier-bar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.slide-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.1;
+  margin: 0;
+  color: var(--on-surface);
+}
+.slide-title-hero {
+  font-size: var(--display-size);
+  line-height: 1.06;
+}
+
+.standfirst {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--subhead-size);
+  color: var(--secondary);
+  margin: var(--space-xs) 0 0 0;
+  line-height: 1.35;
+}
+
+.slide-body {
+  display: grid;
+  gap: var(--space-md);
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+.grid-2-eq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.slide-body * { min-width: 0; }
+
+/* Cards & Callouts */
+.figure-card {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.figure-card.white {
+  background: var(--surface-container-low);
+}
+.aside-box {
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-md);
+  border-radius: var(--rounded);
+}
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.kpi-value {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.95rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--on-surface);
+}
+.kpi-sub {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.index-badge {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  color: var(--secondary);
+  background: var(--surface-container);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--badge-radius);
+  display: inline-block;
+}
+
+.formula-strip {
+  font-family: var(--font-label);
+  font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
+  background: var(--surface-container);
+  border-left: 3px solid var(--secondary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--highlight-gold-bg);
+  color: var(--tertiary);
+}
+.tag-chip.slate {
+  background: var(--surface-container);
+  color: var(--secondary);
+}
+.tag-chip.danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+.tag-chip.ok {
+  background: var(--positive);
+  color: var(--on-primary);
+}
+
+ul.clean-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: var(--space-xs);
+}
+ul.clean-list li {
+  line-height: 1.45;
+}
+
+/* Tables */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+table.data-table th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+  text-align: left;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--section-rule);
+}
+table.data-table td {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--card-border);
+  font-variant-numeric: tabular-nums;
+}
+table.data-table td.num, table.data-table th.num {
+  text-align: right;
+  font-family: var(--font-label);
+}
+
+/* Interactive controls */
+.seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.seg-btn {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border-radius: var(--rounded);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.seg-btn:hover { background: var(--surface-container); }
+.seg-btn.is-active {
+  background: var(--secondary);
+  color: var(--on-primary);
+  border-color: var(--secondary);
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.input-group label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+}
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--secondary);
+  min-height: 36px;
+}
+
+/* SVG Schematics */
+.svg-panel {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 220px;
+}
+.svg-panel svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.svg-caption {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Bottom Navigation Footer */
+.deck-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--surface-container-low);
+  border-top: var(--card-border);
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded);
+  overflow: hidden;
+  max-width: 420px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--secondary);
+  width: 7%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+.slide-counter {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Overview Drawer Overlay */
+.overview-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 72%, transparent);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  z-index: 50;
+}
+.overview-overlay.open { display: flex; }
+
+.overview-modal {
+  background: var(--background);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded-lg);
+  max-width: 1120px;
+  width: 100%;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+  gap: var(--space-md);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: var(--space-sm);
+  overflow-y: auto;
+}
+
+.overview-item {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--card-border);
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 44px;
+}
+.overview-item:hover { background: var(--surface-container); }
+.overview-item.is-current {
+  border: 2px solid var(--secondary);
+  background: var(--highlight-gold-bg);
+}
+
+/* SVG Stroke helpers using CSS tokens */
+.s-hull { stroke: var(--on-surface); stroke-width: 2; fill: var(--surface-container); }
+.s-water { stroke: var(--data-1); stroke-width: 2; fill: none; }
+.s-axis { stroke: var(--on-surface-variant); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.s-grid { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.s-zero { stroke: var(--on-surface); stroke-width: 1.2; fill: none; }
+.s-d1 { stroke: var(--data-1); stroke-width: 2.6; fill: none; }
+.s-d2 { stroke: var(--data-2); stroke-width: 2.6; fill: none; }
+.s-d3 { stroke: var(--data-3); stroke-width: 2.6; fill: none; }
+.s-d4 { stroke: var(--data-4); stroke-width: 2.6; fill: none; }
+.s-ctx { stroke: var(--data-context); stroke-width: 1.5; fill: none; }
+.f-d1 { fill: var(--data-1); }
+.f-d2 { fill: var(--data-2); }
+.f-d3 { fill: var(--data-3); }
+.f-d4 { fill: var(--data-4); }
+.f-ink { fill: var(--on-surface); }
+.f-muted { fill: var(--on-surface-variant); }
+.svg-txt { font-family: var(--font-label); font-size: 11px; fill: var(--on-surface); }
+.svg-txt-sm { font-family: var(--font-label); font-size: 10px; fill: var(--on-surface-variant); }
+
+@media (max-width: 640px) {
+  .grid-2, .grid-2-eq, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .deck-topbar { padding: var(--space-xs) var(--space-sm); }
+  .topbar-meta { display: none; }
+  .stage-viewport { padding: var(--space-xs); }
+  .slide-frame { padding: var(--space-md); }
+  .progress-track { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="deck-shell" id="deck-shell">
+  <!-- Top Presentation Control Bar -->
+  <header class="deck-topbar">
+    <div class="brand-group">
+      <span class="dossier-pill">Engenharia Naval · UEA</span>
+      <span class="topbar-meta">Resistência Longitudinal da Viga-Navio · Balsa-Tanque 74,82 m</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn" id="btn-overview" onclick="toggleOverview()" aria-label="Abrir índice de slides">
+        <i data-lucide="layout-grid" aria-hidden="true"></i>
+        <span>Índice (G)</span>
+      </button>
+      <button type="button" class="btn btn-accent" id="btn-fullscreen" onclick="toggleFullscreen()" aria-label="Alternar modo tela cheia">
+        <i data-lucide="maximize-2" aria-hidden="true"></i>
+        <span id="fs-label">Tela Cheia (F)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage-viewport" id="stage-viewport">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide-frame active" data-title="Capa e Visão Geral" aria-label="Slide 1">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 01 / 14</span>
+          <span class="topbar-meta">AP1.3 · Resistência Estrutural</span>
+        </div>
+        <span class="tag-chip slate">Apresentação Ao Vivo</span>
+      </div>
+      <div>
+        <h1 class="slide-title slide-title-hero">Comportamento Estrutural Longitudinal da Embarcação</h1>
+        <p class="standfirst">Da teoria da viga-navio e critérios de resistência à aplicação prática na balsa-tanque de 74,820 m sob três cenários de carregamento</p>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="figure-card">
+            <span class="kpi-label">Comprimento (L)</span>
+            <span class="kpi-value">74,820 m</span>
+            <span class="kpi-sub">Viga livre com seção prismática</span>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Deslocamento (W = B)</span>
+            <span class="kpi-value">25.118,8 kN</span>
+            <span class="kpi-sub">Calado constante T = 2,630 m</span>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Pico de Momento</span>
+            <span class="kpi-value">+41.606,9 kN·m</span>
+            <span class="kpi-sub">Sagging no Caso 2 (Carga central)</span>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Tensão Máx. Convés</span>
+            <span class="kpi-value">+52,692 MPa</span>
+            <span class="kpi-sub">Caso 3 (η ≈ 0,301 de 175 MPa)</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="aside-box">
+            <span class="kpi-label">Roteiro da Apresentação</span>
+            <ul class="clean-list" style="margin-top: var(--space-sm);">
+              <li><strong>Fundamentação Física:</strong> Viga-navio, equivalência estática, cargas líquidas (q, V, M) e navegação em águas tranquilas vs. ondas.</li>
+              <li><strong>Flexão e Tensões:</strong> Hogging vs. sagging, eixo neutro, módulo resistente (Z), fator de segurança e sociedades classificadoras.</li>
+              <li><strong>Mecanismos de Falha:</strong> Escoamento, flambagem, colapso, fadiga, corrosão e concentração de tensões.</li>
+              <li><strong>Estudo de Caso (Balsa-Tanque):</strong> Análise dos 3 casos de carga, regiões críticas e propostas de melhoria estrutural.</li>
+            </ul>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Autores e Base Técnica</span>
+            <p style="margin: var(--space-xs) 0;">Estudo baseado na análise da balsa-tanque (Grupo 12 — Gabriel Sales e João Caetano), metodologia de equivalência estática (Sophia 1) e fundamentos de Resistência dos Materiais e Arquitetura Naval.</p>
+            <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+              <span class="tag-chip">Atalhos: ← → Espaço</span>
+              <span class="tag-chip slate">F = Tela Cheia</span>
+              <span class="tag-chip slate">G = Índice</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: VIGA-NAVIO E EQUIVALÊNCIA ESTÁTICA -->
+    <section class="slide-frame" data-title="Viga-Navio e Equivalência Estática" aria-label="Slide 2">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 02 / 14</span>
+          <span class="topbar-meta">01 · Modelagem Estrutural</span>
+        </div>
+        <span class="tag-chip slate">Equilíbrio Global</span>
+      </div>
+      <div>
+        <h2 class="slide-title">A Viga-Navio e o Princípio da Equivalência Estática</h2>
+        <p class="standfirst">Substituir blocos estruturais e tanques por carregamentos contínuos que conservam força resultante e primeiro momento longitudinal</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="figure-card">
+            <span class="index-badge">01 · O Modelo da Viga Livre</span>
+            <p style="margin: var(--space-xs) 0 0 0;">O casco comporta-se como uma viga sem apoios rígidos sustentada pelo empuxo hidrostático ao longo do comprimento. O equilíbrio global exige força resultante e momento resultantes nulos:</p>
+            <div class="formula-strip" style="margin-top: var(--space-xs);">B − W = 0 &nbsp;|&nbsp; ∫ q(x) dx = 0 &nbsp;|&nbsp; ∫ x · q(x) dx = 0</div>
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">02 · Distribuição Equivalente entre Módulos (x₁ ≤ xG ≤ x₂)</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Quando o centro de gravidade real (xG) de um bloco ou tanque não coincide com o centro de um módulo da malha, a força P é repartida entre os centros adjacentes x₁ e x₂:</p>
+            <div class="formula-strip" style="margin-top: var(--space-xs);">P₁ = P · (x₂ − xG) / (x₂ − x₁) &nbsp;&nbsp;|&nbsp;&nbsp; P₂ = P · (xG − x₁) / (x₂ − x₁)</div>
+            <p class="kpi-sub" style="margin: var(--space-xs) 0 0 0;">Exemplo das fontes: P = 100 kN em xG = 2,8 m entre x₁ = 1,6 m e x₂ = 4,8 m resulta em P₁ = 62,5 kN e P₂ = 37,5 kN.</p>
+          </div>
+        </div>
+        <div class="svg-panel">
+          <span class="kpi-label">Esquema · Repartição Estática de Carga P em (x₁, x₂)</span>
+          <svg viewBox="0 0 460 280" aria-hidden="true">
+            <line x1="35" y1="210" x2="425" y2="210" class="s-zero"/>
+            <rect x="60" y="130" width="150" height="80" class="s-hull"/>
+            <rect x="250" y="130" width="150" height="80" class="s-hull"/>
+            <line x1="135" y1="115" x2="135" y2="225" class="s-axis"/>
+            <line x1="325" y1="115" x2="325" y2="225" class="s-axis"/>
+            <line x1="205" y1="42" x2="205" y2="130" class="s-d4"/>
+            <polygon points="205,130 199,118 211,118" class="f-d4"/>
+            <text x="213" y="55" class="svg-txt">Peso Real P = 100 kN</text>
+            <text x="213" y="70" class="svg-txt-sm">xG = 2,8 m</text>
+
+            <line x1="135" y1="75" x2="135" y2="128" class="s-d1"/>
+            <polygon points="135,128 130,118 140,118" class="f-d1"/>
+            <text x="72" y="95" class="svg-txt">P₁ = 62,5 kN</text>
+
+            <line x1="325" y1="92" x2="325" y2="128" class="s-d2"/>
+            <polygon points="325,128 320,118 330,118" class="f-d2"/>
+            <text x="295" y="108" class="svg-txt">P₂ = 37,5 kN</text>
+
+            <text x="118" y="242" class="svg-txt">x₁ = 1,6 m</text>
+            <text x="188" y="242" class="svg-txt-sm">xG = 2,8 m</text>
+            <text x="308" y="242" class="svg-txt">x₂ = 4,8 m</text>
+            <text x="65" y="175" class="svg-txt-sm">Módulo 1 (Δx₁)</text>
+            <text x="255" y="175" class="svg-txt-sm">Módulo 2 (Δx₂)</text>
+          </svg>
+          <span class="svg-caption">A intensidade distribuída em cada módulo é q₁ = P₁/Δx₁ e q₂ = P₂/Δx₂ (kN/m), preservando o centroide xG e o empuxo equivalente qB.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CARGA LÍQUIDA, CORTANTE E MOMENTO -->
+    <section class="slide-frame" data-title="Carga Líquida, Cortante e Momento" aria-label="Slide 3">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 03 / 14</span>
+          <span class="topbar-meta">02 · Integração dos Esforços</span>
+        </div>
+        <span class="tag-chip slate">Equações Diferenciais</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Da Carga Líquida à Força Cortante e ao Momento Fletor</h2>
+        <p class="standfirst">Mesmo com equilíbrio global (W = B), diferenças locais entre peso e empuxo solicitam a viga-navio trecho a trecho</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="formula-strip">
+            q(x) = qB(x) − qW(x) &nbsp;→&nbsp; dV/dx = q(x) &nbsp;→&nbsp; dM/dx = V(x)
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">Convenção e Significado Físico</span>
+            <ul class="clean-list" style="margin-top: var(--space-xs);">
+              <li><strong>Carga líquida q(x):</strong> Empuxo positivo para cima (+qB) e peso negativo para baixo (−qW). Se q &gt; 0 há excesso local de empuxo; se q &lt; 0, excesso local de peso.</li>
+              <li><strong>Força Cortante V(x):</strong> Integral de q(x) a partir da popa; tende a cisalhar verticalmente o casco, atingindo máximos próximos aos quartos de comprimento (L/4 e 3L/4).</li>
+              <li><strong>Momento Fletor M(x):</strong> Integral de V(x). O extremo de M ocorre onde V(x) = 0. Na convenção da balsa-tanque, M &gt; 0 indica <em>sagging</em> e M &lt; 0 indica <em>hogging</em>.</li>
+            </ul>
+          </div>
+          <div class="aside-box">
+            <span class="kpi-label">Verificação Numérica nos Extremos Livres</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Sem força ou binário concentrado na ponta, a viga livre exige <strong>V(0) = V(L) = 0</strong> e <strong>M(0) = M(L) = 0</strong>. Integrar da popa até a proa testa o fechamento do equilíbrio global (resíduos comparados a 10⁻⁹).</p>
+          </div>
+        </div>
+        <div class="svg-panel">
+          <span class="kpi-label">Cadeia de Integração · Trapézios Compostos</span>
+          <svg viewBox="0 0 440 300" aria-hidden="true">
+            <line x1="40" y1="60" x2="410" y2="60" class="s-zero"/>
+            <path d="M 40,60 Q 110,18 225,88 T 410,60" class="s-d3"/>
+            <text x="45" y="25" class="svg-txt">q(x) = qB(x) − qW(x) [kN/m]</text>
+
+            <line x1="40" y1="155" x2="410" y2="155" class="s-zero"/>
+            <path d="M 40,155 C 100,105 160,120 225,155 C 290,190 350,205 410,155" class="s-d2"/>
+            <circle cx="225" cy="155" r="4" class="f-d2"/>
+            <text x="45" y="118" class="svg-txt">V(x) = ∫ q(x) dx [kN]</text>
+            <text x="234" y="148" class="svg-txt-sm">V = 0 → M máximo</text>
+
+            <line x1="40" y1="255" x2="410" y2="255" class="s-zero"/>
+            <path d="M 40,255 Q 225,180 410,255" class="s-d1"/>
+            <circle cx="225" cy="217" r="4.5" class="f-d1"/>
+            <text x="45" y="205" class="svg-txt">M(x) = ∫ V(x) dx [kN·m]</text>
+            <text x="195" y="275" class="svg-txt-sm">V(L)=0 e M(L)=0 na proa</text>
+          </svg>
+          <span class="svg-caption">A área sob q(x) fornece a variação de V(x); a área sob V(x) fornece a variação de M(x).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ÁGUAS TRANQUILAS VS ONDAS -->
+    <section class="slide-frame" data-title="Águas Tranquilas vs. Ondas" aria-label="Slide 4">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 04 / 14</span>
+          <span class="topbar-meta">03 · Condições de Navegação</span>
+        </div>
+        <span class="tag-chip slate">Hidrostática e Mar</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Águas Tranquilas vs. Navegação em Ondas</h2>
+        <p class="standfirst">A superposição do perfil de onda altera drasticamente a distribuição de empuxo ao longo do casco</p>
+      </div>
+      <div class="slide-body grid-2-eq">
+        <div class="figure-card white">
+          <span class="index-badge">Águas Tranquilas (Still Water)</span>
+          <h3 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.2rem;">Linha d’água plana e permanente</h3>
+          <ul class="clean-list">
+            <li>O empuxo acompanha o volume imerso local sob o plano d’água reto: <strong>zWL(x) = Ta + [(Tf − Ta)/(xf − xa)]·(x − xa)</strong>.</li>
+            <li>Os esforços resultam exclusivamente da discrepância entre a geometria da carena e a distribuição interna de pesos (estrutura, máquinas e tanques).</li>
+            <li>Permite análise estática direta, com equilíbrio exato de deslocamento e LCB = LCG.</li>
+          </ul>
+          <div class="aside-box" style="margin-top: auto;">
+            <span class="kpi-label">Caso da Balsa-Tanque</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Avaliada em águas tranquilas com calado uniforme <strong>T = 2,630 m</strong> e deslocamento de <strong>25.118,829 kN</strong> nos três cenários de carregamento.</p>
+          </div>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">Navegação em Ondas (Seaway)</span>
+          <h3 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.2rem;">Onda Trocoidal e Efeitos Dinâmicos</h3>
+          <ul class="clean-list">
+            <li><strong>Condição severa padrão:</strong> Onda trocoidal com comprimento igual ao entre perpendiculares (<strong>λ ≈ Lpp</strong>) e altura padrão <strong>H = 1,1 · √L</strong> (em pés, método clássico quase-estático).</li>
+            <li><strong>Redistribuição de empuxo:</strong> A passagem de cristas e cavados desloca o volume imerso entre meia-nau e extremidades, gerando ciclos alternados de flexão.</li>
+            <li><strong>Efeitos dinâmicos impulsivos:</strong> <em>Slamming</em> (impacto do fundo avante ao reentrar na água), <em>Springing</em> (vibração contínua excitada pelas ondas) e <em>Whipping</em> (vibração transitória por impacto).</li>
+          </ul>
+          <div style="margin-top: auto; display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+            <span class="tag-chip">M_total = M_águas_tranquilas + M_onda</span>
+            <span class="tag-chip danger">Carregamento Cíclico</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HOGGING VS SAGGING (INTERATIVO) -->
+    <section class="slide-frame" data-title="Hogging vs. Sagging (Simulador)" aria-label="Slide 5">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 05 / 14</span>
+          <span class="topbar-meta">04 · Modos de Flexão</span>
+        </div>
+        <div class="seg-group" role="group" aria-label="Selecionar modo de flexão">
+          <button type="button" class="seg-btn is-active" id="btn-mode-hog" onclick="setFlexMode('hogging')">Hogging (Alquebramento)</button>
+          <button type="button" class="seg-btn" id="btn-mode-sag" onclick="setFlexMode('sagging')">Sagging (Contra-alquebramento)</button>
+        </div>
+      </div>
+      <div>
+        <h2 class="slide-title" id="flex-title">Hogging: Crista a Meia-Nau ou Carga nas Extremidades</h2>
+        <p class="standfirst" id="flex-subtitle">A região central arqueia para cima em relação às pontas — o convés alonga sob tração e o fundo encurta sob compressão</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="svg-panel" style="justify-content: center;">
+          <span class="kpi-label" id="flex-diagram-label">Esquema Deformado · Modo Hogging (M &lt; 0 na convenção da balsa)</span>
+          <svg viewBox="0 0 480 260" id="svg-flex-mode" aria-hidden="true">
+            <!-- Wave / Waterline -->
+            <path id="flex-wave" d="M 15,150 Q 130,185 240,105 Q 350,185 465,150" class="s-water"/>
+            <!-- Deformed Hull -->
+            <path id="flex-hull" d="M 55,95 Q 240,65 425,95 L 410,165 Q 240,135 70,165 Z" class="s-hull"/>
+            <!-- Neutral Axis -->
+            <path id="flex-na" d="M 62,135 Q 240,105 418,135" class="s-axis"/>
+            <!-- Stress arrows top & bottom -->
+            <g id="flex-arrows">
+              <line x1="185" y1="68" x2="145" y2="68" class="s-d4"/>
+              <polygon points="145,68 153,64 153,72" class="f-d4"/>
+              <line x1="295" y1="68" x2="335" y2="68" class="s-d4"/>
+              <polygon points="335,68 327,64 327,72" class="f-d4"/>
+              <text x="195" y="55" class="svg-txt">CONVÉS: TRAÇÃO (+)</text>
+
+              <line x1="150" y1="168" x2="195" y2="168" class="s-d1"/>
+              <polygon points="195,168 187,164 187,172" class="f-d1"/>
+              <line x1="330" y1="168" x2="285" y2="168" class="s-d1"/>
+              <polygon points="285,168 293,164 293,172" class="f-d1"/>
+              <text x="188" y="192" class="svg-txt">FUNDO: COMPRESSÃO (−)</text>
+            </g>
+            <text x="20" y="238" class="svg-txt-sm">Popa (x = 0)</text>
+            <text x="208" y="238" class="svg-txt-sm">Meia-Nau</text>
+            <text x="415" y="238" class="svg-txt-sm">Proa (x = L)</text>
+          </svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="figure-card">
+            <span class="kpi-label">Comportamento das Fibras</span>
+            <p id="flex-desc-1" style="margin: var(--space-xs) 0 0 0;">Em <strong>hogging</strong>, a onda com crista a meia-nau (ou concentração de peso nas extremidades em águas tranquilas) reduz a sustentação nas pontas. O centro flete para cima, estirando o convés e comprimindo as chapas do fundo.</p>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Risco Estrutural Dominante</span>
+            <p id="flex-desc-2" style="margin: var(--space-xs) 0 0 0;">Risco de <strong>flambagem do fundo</strong> (compressão) e abertura de trincas por fadiga ou escoamento por <strong>tração no convés</strong>, especialmente próximo a escotilhas e descontinuidades.</p>
+          </div>
+          <div class="aside-box">
+            <span class="kpi-label">Correspondência na Balsa-Tanque (74,82 m)</span>
+            <p id="flex-desc-case" style="margin: var(--space-xs) 0 0 0;"><strong>Caso 1 (Inicial)</strong> e <strong>Caso 3 (Carga nas extremidades)</strong> apresentam hogging dominante a meia-nau, atingindo σD = +52,692 MPa no convés no Caso 3.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: EIXO NEUTRO E DISTRIBUIÇÃO DE TENSÕES -->
+    <section class="slide-frame" data-title="Eixo Neutro e Distribuição de Tensões" aria-label="Slide 6">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 06 / 14</span>
+          <span class="topbar-meta">05 · Teoria da Flexão Simples</span>
+        </div>
+        <span class="tag-chip slate">Hipótese de Navier-Bernoulli</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Eixo Neutro e Distribuição Linear de Tensões Normais</h2>
+        <p class="standfirst">Seções planas permanecem planas: a tensão varia linearmente com a distância z − zNA e inverte de sinal ao cruzar o eixo neutro</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="formula-strip">
+            σ(z) = − M · (z − zNA) / Iy &nbsp;&nbsp;|&nbsp;&nbsp; σD = −M / ZD &nbsp;&nbsp;|&nbsp;&nbsp; σB = +M / ZB
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">Por que Convés e Fundo têm Sinais Opostos?</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Para que a força normal resultante na seção seja nula (∫ σ dA = 0), o eixo neutro passa pelo <strong>centroide geométrico</strong> da seção transversal resistente (zNA). Fibras acima de zNA têm (z − zNA) &gt; 0 e fibras abaixo têm (z − zNA) &lt; 0, garantindo equilíbrio entre tração e compressão.</p>
+          </div>
+          <div class="grid-3">
+            <div class="figure-card">
+              <span class="kpi-label">Convés (z = 6,000 m)</span>
+              <span class="kpi-value" style="color: var(--data-4);">+52,69 MPa</span>
+              <span class="kpi-sub">c_D = 3,581 m · Tração</span>
+            </div>
+            <div class="figure-card">
+              <span class="kpi-label">Eixo Neutro (zNA)</span>
+              <span class="kpi-value">0,000 MPa</span>
+              <span class="kpi-sub">zNA = 2,419 m do fundo</span>
+            </div>
+            <div class="figure-card">
+              <span class="kpi-label">Fundo (z = 0,000 m)</span>
+              <span class="kpi-value" style="color: var(--data-1);">−35,59 MPa</span>
+              <span class="kpi-sub">c_B = 2,419 m · Compr.</span>
+            </div>
+          </div>
+        </div>
+        <div class="svg-panel">
+          <span class="kpi-label">Diagrama de Tensões na Seção Mestra · Caso 3 (x = 37,444 m)</span>
+          <svg viewBox="0 0 430 280" aria-hidden="true">
+            <!-- Section box -->
+            <rect x="45" y="40" width="120" height="190" class="s-hull"/>
+            <line x1="30" y1="153" x2="395" y2="153" class="s-axis"/>
+            <text x="172" y="148" class="svg-txt">zNA = 2,419 m (σ = 0)</text>
+
+            <!-- Stress distribution line -->
+            <line x1="270" y1="40" x2="270" y2="230" class="s-zero"/>
+            <polygon points="270,40 375,40 270,153" style="fill: var(--highlight-gold-bg); stroke: var(--data-4); stroke-width: 2;"/>
+            <polygon points="270,153 198,230 270,230" style="fill: var(--surface-container); stroke: var(--data-1); stroke-width: 2;"/>
+
+            <text x="48" y="32" class="svg-txt">Convés z = 6,000 m</text>
+            <text x="48" y="246" class="svg-txt">Fundo z = 0,000 m</text>
+            <text x="315" y="33" class="svg-txt">+52,692 MPa</text>
+            <text x="155" y="246" class="svg-txt">−35,593 MPa</text>
+
+            <text x="68" y="100" class="svg-txt-sm">c_D = 3,581 m</text>
+            <text x="68" y="196" class="svg-txt-sm">c_B = 2,419 m</text>
+          </svg>
+          <span class="svg-caption">Como c_D (3,581 m) &gt; c_B (2,419 m), a tensão no convés supera em módulo a tensão no fundo (52,69 vs. 35,59 MPa).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: MÓDULO RESISTENTE E PROPRIEDADES DA SEÇÃO -->
+    <section class="slide-frame" data-title="Módulo Resistente e Otimização" aria-label="Slide 7">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 07 / 14</span>
+          <span class="topbar-meta">06 · Geometria da Seção Mestra</span>
+        </div>
+        <span class="tag-chip slate">Z = Iy / c</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Módulo Resistente (Z) e Posição do Eixo Neutro</h2>
+        <p class="standfirst">Aumentar o momento de inércia Iy só reduz garantidamente a tensão se a distância até a fibra extrema (c) não crescer mais que Iy</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="formula-strip">
+            ZD = Iy / (D − zNA) &nbsp;&nbsp;|&nbsp;&nbsp; ZB = Iy / zNA &nbsp;&nbsp;|&nbsp;&nbsp; σmáx = |M| / Z
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">01 · Iy vs. Módulo Resistente Z</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Mantido o momento fletor M, a tensão na fibra analisada varia diretamente como <strong>|M| / Z</strong>. Aumentar Iy acrescentando chapas longe do centroide desloca zNA na direção do reforço, reduzindo c dessa fibra e ampliando Z. Porém, se a geometria elevar c mais que Iy, a fibra oposta pode sofrer acréscimo de tensão.</p>
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">02 · Momento Máximo vs. Tensão Máxima</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Quando Z(x) varia ao longo do casco (aberturas de escotilha, redução de espessura nas extremidades), o pico de tensão <strong>|M(x)| / Z(x)</strong> pode ocorrer fora da seção de momento máximo. Na análise inicial da balsa-tanque, a seção é prismática (Z constante), logo os picos coincidem em x.</p>
+          </div>
+        </div>
+        <div class="figure-card white">
+          <span class="kpi-label">Efeito Estrutural do Posicionamento de Material</span>
+          <table class="data-table" style="margin-top: var(--space-sm);">
+            <thead>
+              <tr>
+                <th>Ação Geométrica</th>
+                <th>Efeito em Iy</th>
+                <th>Efeito em zNA</th>
+                <th class="num">Impacto em σ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Reforçar convés (z alto)</td>
+                <td>Aumenta fortemente</td>
+                <td>Sobe em direção ao convés</td>
+                <td class="num">Reduz σD</td>
+              </tr>
+              <tr>
+                <td>Reforçar fundo (z baixo)</td>
+                <td>Aumenta fortemente</td>
+                <td>Desce para o fundo</td>
+                <td class="num">Reduz σB</td>
+              </tr>
+              <tr>
+                <td>Adicionar material em zNA</td>
+                <td>Quase nulo (d ≈ 0)</td>
+                <td>Inalterado</td>
+                <td class="num">Ineficiente à flexão</td>
+              </tr>
+              <tr>
+                <td>Aumentar pontal (D)</td>
+                <td>Cresce com D²–D³</td>
+                <td>Proporcional</td>
+                <td class="num">Ganho máximo de Z</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="aside-box" style="margin-top: auto;">
+            <span class="kpi-label">Teorema dos Eixos Paralelos (Steiner)</span>
+            <p style="margin: var(--space-xs) 0 0 0;"><strong>INA = ∑ (Ii + Ai · di²)</strong> — A parcela Ai · di² mostra por que chapas no convés e no fundo governam a rigidez longitudinal da viga-navio.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: CRITÉRIOS DE RESISTÊNCIA E SOCIEDADES CLASSIFICADORAS -->
+    <section class="slide-frame" data-title="Critérios, Fator de Segurança e Classificadoras" aria-label="Slide 8">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 08 / 14</span>
+          <span class="topbar-meta">07 · Projeto e Normatização</span>
+        </div>
+        <span class="tag-chip slate">Segurança Estrutural</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Critérios de Resistência, Fator de Segurança e Classificadoras</h2>
+        <p class="standfirst">Tensões admissíveis incorporam incertezas de carga, fabricação, corrosão e fadiga sob supervisão das sociedades classificadoras</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="formula-strip">
+            FS = σrup / σadm (ou σe / σadm) &nbsp;&nbsp;|&nbsp;&nbsp; η = |σmáx| / σadm ≤ 1,0
+          </div>
+          <div class="figure-card">
+            <span class="index-badge">Por que Adotar Fator de Segurança (FS &gt; 1)?</span>
+            <ul class="clean-list" style="margin-top: var(--space-xs);">
+              <li>Diferenças entre cargas de projeto e cargas reais em operação no mar.</li>
+              <li>Tolerâncias de fabricação, montagem, soldagem e tensões residuais.</li>
+              <li>Vibrações, impactos hidrodinâmicos (<em>slamming</em>) e cargas acidentais.</li>
+              <li>Degradação em serviço por corrosão marinha e desgaste ao longo da vida útil.</li>
+            </ul>
+          </div>
+          <div class="aside-box">
+            <span class="kpi-label">Referência na Balsa-Tanque (Águas Tranquilas)</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Com tensão admissível preliminar de <strong>175 MPa</strong> e pico de <strong>+52,692 MPa</strong> no Caso 3, a razão de utilização é <strong>η ≈ 0,301</strong> (30,1%), deixando reserva para solicitações de onda e verificações locais.</p>
+          </div>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">Papel das Sociedades Classificadoras</span>
+          <p style="margin: var(--space-xs) 0;">Instituições como ABS, DNV, Lloyd’s Register e Bureau Veritas estabelecem regras de projeto para garantir integridade global e local da embarcação:</p>
+          <ul class="clean-list">
+            <li><strong>Módulo Resistente Mínimo (Zmin):</strong> Definem valores mínimos obrigatórios no terço médio (0,4L a meia-nau) em função do comprimento, boca e coeficiente de bloco.</li>
+            <li><strong>Combinação de Cargas:</strong> Exigem soma do momento em águas tranquilas (Msw) com o momento vertical de onda (Mw) em hogging e sagging.</li>
+            <li><strong>Margens de Corrosão:</strong> Impõem espessuras de acréscimo (<em>corrosion addition</em>) e critérios de inspeção periódica.</li>
+            <li><strong>Verificações Complementares:</strong> Além da tensão nominal, exigem checagem de flambagem de painéis enrijecidos, resistência última da viga-navio e fadiga em detalhes soldados.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: MECANISMOS DE FALHA I (ESCOAMENTO, FLAMBAGEM, COLAPSO) -->
+    <section class="slide-frame" data-title="Mecanismos de Falha I: Escoamento, Flambagem e Colapso" aria-label="Slide 9">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 09 / 14</span>
+          <span class="topbar-meta">08 · Estados Limites Estruturais</span>
+        </div>
+        <span class="tag-chip danger">Modos de Ruína</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Mecanismos de Falha I: Escoamento, Flambagem e Colapso</h2>
+        <p class="standfirst">Chapas finas comprimidas flambam antes de atingir o limite de escoamento — a falha longitudinal ocorre de forma progressiva até o colapso</p>
+      </div>
+      <div class="slide-body grid-3">
+        <div class="figure-card white">
+          <span class="index-badge">01 · Escoamento (Yielding)</span>
+          <h3 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.15rem;">Deformação Plástica Irreversível</h3>
+          <p style="margin: 0;">Ocorre quando a tensão efetiva (critério de Tresca ou energia de distorção máxima de von Mises) atinge a tensão de escoamento <strong>σe</strong> do aço dúctil.</p>
+          <div class="formula-strip" style="margin-top: auto;">σ₁² − σ₁σ₂ + σ₂² ≤ σe²</div>
+          <p class="kpi-sub">Domina o lado tracionado (convés no hogging ou fundo no sagging) e regiões de alto cisalhamento junto ao eixo neutro.</p>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">02 · Flambagem (Buckling)</span>
+          <h3 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.15rem;">Instabilidade sob Compressão</h3>
+          <p style="margin: 0;">Elementos esbeltos (painéis do convés no <em>sagging</em> ou chapas de fundo no <em>hogging</em>) sofrem deflexão lateral súbita antes do escoamento completo.</p>
+          <div class="formula-strip" style="margin-top: auto;">Pcr = π² · E · I / (K · L)²</div>
+          <p class="kpi-sub">Reduz drasticamente a rigidez do painel comprimido; depende da esbeltez (KL/r) e do espaçamento entre reforçadores longitudinais.</p>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">03 · Colapso Último (Ultimate)</span>
+          <h3 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.15rem;">Perda Total de Capacidade</h3>
+          <p style="margin: 0;">Após a flambagem do painel comprimido e o escoamento das fibras tracionadas, o eixo neutro migra e as chapas adjacentes sofrem sobrecarga progressiva.</p>
+          <div class="formula-strip" style="margin-top: auto;">M_aplicado &gt; Mu (Momento Último)</div>
+          <p class="kpi-sub">Leva à dobradura catastrófica da viga-navio a meia-nau ("quebra ao meio"). A balsa-tanque exige análise específica além do η preliminar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: MECANISMOS DE FALHA II (FADIGA, CORROSÃO, CONCENTRAÇÃO) -->
+    <section class="slide-frame" data-title="Mecanismos de Falha II: Fadiga, Corrosão e Kt" aria-label="Slide 10">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 10 / 14</span>
+          <span class="topbar-meta">09 · Degradação em Serviço</span>
+        </div>
+        <span class="tag-chip danger">Danos Cumulativos</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Mecanismos de Falha II: Fadiga, Corrosão e Concentração de Tensões</h2>
+        <p class="standfirst">Mesmo abaixo do escoamento estático, ciclos de ondas, entalhes geométricos e perda de espessura aceleram a fratura</p>
+      </div>
+      <div class="slide-body grid-3">
+        <div class="figure-card white">
+          <span class="index-badge">01 · Fadiga (Curva S–N)</span>
+          <p style="margin: var(--space-xs) 0;">Carregamentos cíclicos alternados de <em>hogging</em> e <em>sagging</em> geram microtrincas superficiais que progridem até causar <strong>ruptura frágil repentina</strong> abaixo de σe.</p>
+          <ul class="clean-list" style="margin-top: auto;">
+            <li>Avaliada pelo diagrama S–N (tensão vs. número de ciclos N).</li>
+            <li>Crítica em uniões soldadas e terminações de reforçadores.</li>
+          </ul>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">02 · Concentração de Tensões (Kt)</span>
+          <p style="margin: var(--space-xs) 0;">Descontinuidades geométricas (aberturas de escotilha, mudanças bruscas de espessura, superestruturas, furos) multiplicam a tensão nominal local.</p>
+          <div class="formula-strip" style="margin-top: auto;">σmáx_local = Kt · σnominal</div>
+          <p class="kpi-sub">Em materiais dúcteis sob fadiga, o pico na ponta da trinca impede alívio plástico e propaga a falha.</p>
+        </div>
+        <div class="figure-card white">
+          <span class="index-badge">03 · Corrosão Marinha</span>
+          <p style="margin: var(--space-xs) 0;">A exposição à água salgada e carga química/oleosa reduz continuamente a espessura efetiva das chapas (t_líquida = t_bruta − t_corr).</p>
+          <ul class="clean-list" style="margin-top: auto;">
+            <li>Reduz a área resistente, o momento de inércia Iy e o módulo resistente Z.</li>
+            <li>Eleva a tensão nominal e reduz a carga crítica de flambagem.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ESTUDO DE CASO - BALSA TANQUE 74,82 m -->
+    <section class="slide-frame" data-title="Estudo de Caso: Balsa-Tanque 74,82 m" aria-label="Slide 11">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 11 / 14</span>
+          <span class="topbar-meta">10 · Aplicação Prática</span>
+        </div>
+        <span class="tag-chip ok">Mesmo Deslocamento</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Aplicação Prática: Balsa-Tanque de 74,820 m</h2>
+        <p class="standfirst">Três distribuições de carga nos tanques preservam peso total e primeiro momento longitudinal — isolando o efeito da redistribuição interna</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="figure-card white">
+          <span class="kpi-label">Tabela Comparativa dos 3 Casos de Carregamento</span>
+          <table class="data-table" style="margin-top: var(--space-sm);">
+            <thead>
+              <tr>
+                <th>Condição</th>
+                <th class="num">Peso Total (kN)</th>
+                <th class="num">Calado (m)</th>
+                <th class="num">M a meia-nau (kN·m)</th>
+                <th>Comportamento Dominante</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Caso 1 · Inicial</strong></td>
+                <td class="num">25.118,829</td>
+                <td class="num">2,630</td>
+                <td class="num">−3.285,06</td>
+                <td>Hogging moderado a meia-nau</td>
+              </tr>
+              <tr>
+                <td><strong>Caso 2 · Carga central</strong></td>
+                <td class="num">25.118,829</td>
+                <td class="num">2,630</td>
+                <td class="num">+41.606,94</td>
+                <td>Sagging acentuado</td>
+              </tr>
+              <tr>
+                <td><strong>Caso 3 · Extremidades</strong></td>
+                <td class="num">25.118,829</td>
+                <td class="num">2,630</td>
+                <td class="num">≈ −48.177*</td>
+                <td>Hogging severo (σD = +52,69 MPa)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="kpi-sub" style="margin-top: var(--space-xs);">*Transferências simétricas de ±3.000 kN por lado (±6.000 kN totais) geram binários de transferência de +44.892 e −44.892 kN·m em relação ao Caso 1.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="figure-card">
+            <span class="index-badge">Mecanismo de Transferência de 6.000 kN</span>
+            <ul class="clean-list" style="margin-top: var(--space-xs);">
+              <li><strong>As três curvas de empuxo coincidem:</strong> Como massa total (25.118,829 kN) e LCG permanecem iguais, a flutuação (T = 2,630 m) e qB(x) são idênticos.</li>
+              <li><strong>Caso 2 (Central):</strong> Cada par de tanques extremo transfere 3.000 kN para o par central vizinho. O peso no centro supera o empuxo local → sagging (+41.606,94 kN·m).</li>
+              <li><strong>Caso 3 (Extremidades):</strong> Inverte as duas transferências, levando 6.000 kN às pontas. O centro fica aliviado (excesso de empuxo) e flete fortemente em hogging.</li>
+            </ul>
+          </div>
+          <div class="aside-box">
+            <span class="kpi-label">Lição Central</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Mesmo com peso total, calado e LCG inalterados, mover 6.000 kN entre os tanques inverte o sinal da flexão e multiplica por mais de 12 vezes a magnitude do momento a meia-nau.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: EXPLORADOR INTERATIVO DOS 3 CASOS DE CARGA -->
+    <section class="slide-frame" data-title="Curvas de Carga, Cortante e Momento (Interativo)" aria-label="Slide 12">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 12 / 14</span>
+          <span class="topbar-meta">11 · Análise Comparativa Interativa</span>
+        </div>
+        <div class="seg-group" role="group" aria-label="Selecionar caso de carga">
+          <button type="button" class="seg-btn is-active" id="btn-case-1" onclick="selectLoadCase(1)">Caso 1 · Inicial</button>
+          <button type="button" class="seg-btn" id="btn-case-2" onclick="selectLoadCase(2)">Caso 2 · Central</button>
+          <button type="button" class="seg-btn" id="btn-case-3" onclick="selectLoadCase(3)">Caso 3 · Extremidades</button>
+        </div>
+      </div>
+      <div>
+        <h2 class="slide-title" id="case-title">Caso 1 (Inicial): Equilíbrio Próximo, Hogging Moderado a Meia-Nau</h2>
+        <p class="standfirst" id="case-subtitle">qW(x) entre 0 e 623,4 kN/m · qB(x) até 433,7 kN/m · Carga líquida q(x) de −280,5 a +225,7 kN/m</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="svg-panel" style="min-height: 290px;">
+          <span class="kpi-label">Perfil Longitudinal (0 a 74,820 m) — Carga Líquida q(x) e Momento Fletor M(x)</span>
+          <svg viewBox="0 0 500 280" id="svg-case-curves" aria-hidden="true">
+            <line x1="45" y1="75" x2="475" y2="75" class="s-zero"/>
+            <line x1="45" y1="200" x2="475" y2="200" class="s-zero"/>
+            <line x1="260" y1="20" x2="260" y2="255" class="s-grid"/>
+            <!-- Context curves -->
+            <path d="M 45,200 Q 260,210 475,200" class="s-ctx"/>
+            <path d="M 45,200 Q 260,122 475,200" class="s-ctx"/>
+            <path d="M 45,200 Q 260,262 475,200" class="s-ctx"/>
+            <!-- Active q(x) -->
+            <path id="curve-q" d="M 45,75 L 95,48 L 155,88 L 260,65 L 365,88 L 425,48 L 475,75" class="s-d3"/>
+            <!-- Active M(x) -->
+            <path id="curve-m" d="M 45,200 Q 260,210 475,200" class="s-d1"/>
+            <circle id="marker-m" cx="260" cy="205" r="5" class="f-d1"/>
+            <text x="50" y="26" class="svg-txt">q(x) = qB − qW [kN/m]</text>
+            <text x="50" y="135" class="svg-txt">M(x) [kN·m] (+Sagging / −Hogging)</text>
+            <text id="label-m-peak" x="268" y="222" class="svg-txt">M = −3.285,06 kN·m</text>
+            <text x="45" y="272" class="svg-txt-sm">Popa 0 m</text>
+            <text x="235" y="272" class="svg-txt-sm">37,4 m</text>
+            <text x="438" y="272" class="svg-txt-sm">74,82 m</text>
+          </svg>
+          <span class="svg-caption">As curvas cinzas mostram os outros dois casos para comparação direta de escala e inversão de sinal.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="grid-2-eq">
+            <div class="figure-card">
+              <span class="kpi-label">Momento a Meia-Nau</span>
+              <span class="kpi-value" id="case-kpi-m">−3.285,1 kN·m</span>
+              <span class="kpi-sub" id="case-kpi-mode">Hogging moderado</span>
+            </div>
+            <div class="figure-card">
+              <span class="kpi-label">Tensão no Convés (σD)</span>
+              <span class="kpi-value" id="case-kpi-sig">+3,59 MPa</span>
+              <span class="kpi-sub" id="case-kpi-eta">η ≈ 0,021 (175 MPa)</span>
+            </div>
+          </div>
+          <div class="figure-card">
+            <span class="kpi-label">Interpretação Física do Caso Selecionado</span>
+            <p id="case-analysis" style="margin: var(--space-xs) 0 0 0;">Distribuição original próxima ao empuxo ao longo do casco. Resulta em momento fletor discreto (−3.285,06 kN·m a meia-nau), mantendo tensões longitudinais muito abaixo do limite admissível.</p>
+          </div>
+          <div class="aside-box">
+            <span class="kpi-label">Invariância da Flutuação</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Nos três casos: <strong>W = 25.118,829 kN</strong>, <strong>T = 2,630 m</strong>, <strong>qB máx = 433,7 kN/m</strong>. Apenas a distribuição interna qW(x) se altera.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: REGIÕES CRÍTICAS NA BALSA-TANQUE -->
+    <section class="slide-frame" data-title="Regiões Críticas na Balsa-Tanque" aria-label="Slide 13">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 13 / 14</span>
+          <span class="topbar-meta">12 · Diagnóstico Local</span>
+        </div>
+        <span class="tag-chip danger">Pontos Críticos</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Regiões Críticas de Solicitação na Balsa-Tanque</h2>
+        <p class="standfirst">Flexão máxima a meia-nau (x = 37,444 m) e cisalhamento máximo nos quartos de comprimento junto ao eixo neutro</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="svg-panel">
+          <span class="kpi-label">Mapa de Regiões Críticas ao Longo do Casco (L = 74,820 m)</span>
+          <svg viewBox="0 0 480 250" aria-hidden="true">
+            <rect x="30" y="65" width="420" height="105" class="s-hull"/>
+            <line x1="20" y1="128" x2="460" y2="128" class="s-axis"/>
+            <!-- Critical zones -->
+            <rect x="200" y="58" width="80" height="18" style="fill: var(--data-4); opacity: 0.85;"/>
+            <rect x="200" y="160" width="80" height="18" style="fill: var(--data-1); opacity: 0.85;"/>
+            <circle cx="135" cy="128" r="14" style="fill: var(--primary-container); stroke: var(--outline); stroke-width: 1.5;"/>
+            <circle cx="345" cy="128" r="14" style="fill: var(--primary-container); stroke: var(--outline); stroke-width: 1.5;"/>
+
+            <text x="165" y="46" class="svg-txt">1. Meia-Nau (x = 37,444 m)</text>
+            <text x="155" y="196" class="svg-txt">Fibras Extremas: Convés / Fundo</text>
+            <text x="72" y="218" class="svg-txt-sm">2. Região L/4 (≈ 18,7 m)</text>
+            <text x="295" y="218" class="svg-txt-sm">2. Região 3L/4 (≈ 56,1 m)</text>
+            <text x="129" y="132" class="svg-txt">V</text>
+            <text x="339" y="132" class="svg-txt">V</text>
+          </svg>
+          <span class="svg-caption">A flexão concentra tensões normais no convés e fundo a meia-nau; a força cortante concentra cisalhamento no costado junto a zNA ≈ L/4 e 3L/4.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="figure-card white">
+            <span class="index-badge">01 · Meia-Nau (x = 37,444 m) — Flexão Dominante</span>
+            <ul class="clean-list" style="margin-top: var(--space-xs);">
+              <li><strong>Convés (z = 6,000 m):</strong> Maior distância ao eixo neutro (3,581 m). No Caso 3 atinge <strong>+52,692 MPa</strong> (tração); no Caso 2 sofre compressão elevada com risco de flambagem.</li>
+              <li><strong>Fundo (z = 0,000 m):</strong> Distância de 2,419 m ao eixo neutro. No Caso 3 atinge <strong>−35,593 MPa</strong> (compressão), exigindo verificação de flambagem das chapas de fundo.</li>
+            </ul>
+          </div>
+          <div class="figure-card white">
+            <span class="index-badge">02 · Quartos de Comprimento e Anteparas dos Tanques</span>
+            <ul class="clean-list" style="margin-top: var(--space-xs);">
+              <li><strong>Costado na linha de zNA (≈ L/4 e 3L/4):</strong> Picos de força cortante (V = ∫ q dx) onde as chapas de costado respondem pelo fluxo de cisalhamento (q_cis = VQ/I).</li>
+              <li><strong>Transições de tanques:</strong> Degraus em qW(x) entre tanques cheios e vazios amplificam o cisalhamento local nas anteparas transversais.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: PROPOSTAS DE MELHORIA E SIMULADOR DE REFORÇO -->
+    <section class="slide-frame" data-title="Propostas de Melhoria Estrutural" aria-label="Slide 14">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Slide 14 / 14</span>
+          <span class="topbar-meta">13 · Recomendações de Engenharia</span>
+        </div>
+        <span class="tag-chip ok">Otimização e Segurança</span>
+      </div>
+      <div>
+        <h2 class="slide-title">Propostas de Melhoria Estrutural e Controle Operacional</h2>
+        <p class="standfirst">Reduzir σmáx, prevenir flambagem e fadiga, e mitigar os picos de momento fletor por meio de projeto e operação</p>
+      </div>
+      <div class="slide-body grid-2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+          <div class="figure-card white">
+            <span class="index-badge">01 · Reforçamento Longitudinal de Convés e Fundo</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Aumentar a espessura do chapeamento e reduzir o espaçamento dos reforçadores longitudinais no terço médio (0,4L). Eleva <strong>Iy e ZD</strong> (reduzindo σD) e aumenta a tensão crítica de flambagem.</p>
+          </div>
+          <div class="figure-card white">
+            <span class="index-badge">02 · Mitigação de Kt, Fadiga e Corrosão</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Adotar cantos arredondados em escotilhas, transição suave de espessuras (escarpas 1:4) nas extremidades de tanques, soldas contínuas de qualidade e revestimento anticorrosivo com margem de espessura.</p>
+          </div>
+          <div class="figure-card white">
+            <span class="index-badge">03 · Sequência de Carregamento (Manual de Carga)</span>
+            <p style="margin: var(--space-xs) 0 0 0;">Evitar extremos de carga isolada no centro (Caso 2) ou nas pontas (Caso 3). Distribuir a carga de modo proporcional à curva de empuxo local mantém o momento próximo ao Caso 1.</p>
+          </div>
+        </div>
+        <div class="figure-card" style="justify-content: space-between;">
+          <div>
+            <span class="kpi-label">Simulador Rápido · Impacto do Aumento do Módulo Resistente (ZD)</span>
+            <p class="kpi-sub" style="margin: var(--space-xs) 0 var(--space-sm) 0;">Simule o ganho percentual em ZD no Caso 3 (referência: σD = 52,692 MPa e σadm = 175 MPa):</p>
+            <div class="input-group">
+              <label for="slider-zd-gain">Aumento do Módulo Resistente ZD (%): <strong id="zd-gain-val">0%</strong></label>
+              <div class="range-row">
+                <input type="range" id="slider-zd-gain" min="0" max="40" step="2" value="0" oninput="updateZdSim(this.value)">
+              </div>
+            </div>
+          </div>
+          <div class="grid-2-eq" style="margin-top: var(--space-md);">
+            <div class="figure-card white">
+              <span class="kpi-label">Nova Tensão Convés (σD)</span>
+              <span class="kpi-value" id="sim-sigma-d">+52,69 MPa</span>
+              <span class="kpi-sub">Ref. original: +52,69 MPa</span>
+            </div>
+            <div class="figure-card white">
+              <span class="kpi-label">Fator de Utilização (η)</span>
+              <span class="kpi-value" id="sim-eta">0,301</span>
+              <span class="kpi-sub" id="sim-fs">FS aparente: 3,32</span>
+            </div>
+          </div>
+          <div class="aside-box" style="margin-top: var(--space-sm);">
+            <span class="kpi-label">Síntese Final</span>
+            <p style="margin: var(--space-xs) 0 0 0;">A verificação completa em serviço exige combinar águas tranquilas com onda de projeto, além de análises de flambagem, fadiga e colapso último conforme sociedade classificadora.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="deck-footer">
+    <div style="display: flex; align-items: center; gap: var(--space-md); flex: 1; min-width: 0;">
+      <span class="slide-counter" id="slide-counter">Slide 01 / 14</span>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="topbar-meta" id="footer-slide-title">Capa e Visão Geral</span>
+    </div>
+    <div class="nav-controls">
+      <button type="button" class="btn" id="btn-prev" onclick="prevSlide()" aria-label="Slide anterior">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+        <span>Anterior</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSlide()" aria-label="Próximo slide">
+        <span>Próximo</span>
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- Slide Index Overview Modal -->
+<div class="overview-overlay" id="overview-overlay" role="dialog" aria-modal="true" aria-label="Índice de Slides">
+  <div class="overview-modal">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: var(--section-rule); padding-bottom: var(--space-sm);">
+      <div>
+        <span class="dossier-pill">Navegação Rápida</span>
+        <h2 style="margin: var(--space-xs) 0 0 0; font-family: var(--font-headline); font-size: 1.4rem;">Índice da Apresentação (14 Slides)</h2>
+      </div>
+      <button type="button" class="btn" onclick="toggleOverview()" aria-label="Fechar índice">
+        <i data-lucide="x" aria-hidden="true"></i>
+        <span>Fechar (Esc)</span>
+      </button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide-frame'));
+let currentSlide = 0;
+
+function updateSlideUI() {
+  slides.forEach((s, idx) => {
+    if (idx === currentSlide) {
+      s.classList.add('active');
+    } else {
+      s.classList.remove('active');
+    }
+  });
+
+  const num = String(currentSlide + 1).padStart(2, '0');
+  const tot = String(slides.length).padStart(2, '0');
+  const counterEl = document.getElementById('slide-counter');
+  if (counterEl) counterEl.textContent = `Slide ${num} / ${tot}`;
+
+  const titleEl = document.getElementById('footer-slide-title');
+  const activeTitle = slides[currentSlide] ? slides[currentSlide].dataset.title : ``;
+  if (titleEl) titleEl.textContent = activeTitle;
+
+  const progressEl = document.getElementById('progress-fill');
+  if (progressEl) {
+    const pct = ((currentSlide + 1) / slides.length) * 100;
+    progressEl.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  if (prevBtn) prevBtn.disabled = currentSlide === 0;
+  if (nextBtn) nextBtn.disabled = currentSlide === slides.length - 1;
+
+  renderOverviewGrid();
+}
+
+function goToSlide(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  currentSlide = idx;
+  updateSlideUI();
+  const overlay = document.getElementById('overview-overlay');
+  if (overlay && overlay.classList.contains('open')) {
+    overlay.classList.remove('open');
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < slides.length - 1) {
+    goToSlide(currentSlide + 1);
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    goToSlide(currentSlide - 1);
+  }
+}
+
+function toggleOverview() {
+  const overlay = document.getElementById('overview-overlay');
+  if (!overlay) return;
+  overlay.classList.toggle('open');
+  if (overlay.classList.contains('open')) {
+    renderOverviewGrid();
+  }
+}
+
+function renderOverviewGrid() {
+  const grid = document.getElementById('overview-grid');
+  if (!grid) return;
+  grid.innerHTML = slides.map((s, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    const title = s.dataset.title || `Slide ${num}`;
+    const cls = i === currentSlide ? `overview-item is-current` : `overview-item`;
+    return `<button type="button" class="${cls}" onclick="goToSlide(${i})">
+      <span class="kpi-label">Slide ${num}</span>
+      <strong style="font-size: 0.9rem;">${title}</strong>
+    </button>`;
+  }).join('');
+}
+
+function updateFullscreenLabel() {
+  const isFs = Boolean(document.fullscreenElement);
+  const label = document.getElementById('fs-label');
+  const shell = document.getElementById('deck-shell');
+  if (label) {
+    label.textContent = isFs ? `Sair Tela Cheia (F)` : `Tela Cheia (F)`;
+  }
+  if (shell) {
+    shell.classList.toggle('is-fs', isFs);
+  }
+}
+
+function toggleFullscreen() {
+  const shell = document.getElementById('deck-shell');
+  if (!shell) return;
+  if (!document.fullscreenElement) {
+    if (shell.requestFullscreen) {
+      shell.requestFullscreen().catch(() => {});
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenLabel);
+
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    nextSlide();
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    prevSlide();
+  } else if (e.key === 'f' || e.key === 'F') {
+    e.preventDefault();
+    toggleFullscreen();
+  } else if (e.key === 'g' || e.key === 'G') {
+    e.preventDefault();
+    toggleOverview();
+  } else if (e.key === 'Escape') {
+    const overlay = document.getElementById('overview-overlay');
+    if (overlay && overlay.classList.contains('open')) {
+      overlay.classList.remove('open');
+    }
+  }
+});
+
+/* Slide 5: Interactive Hogging vs Sagging */
+function setFlexMode(mode) {
+  const btnHog = document.getElementById('btn-mode-hog');
+  const btnSag = document.getElementById('btn-mode-sag');
+  const title = document.getElementById('flex-title');
+  const sub = document.getElementById('flex-subtitle');
+  const diagLabel = document.getElementById('flex-diagram-label');
+  const wave = document.getElementById('flex-wave');
+  const hull = document.getElementById('flex-hull');
+  const na = document.getElementById('flex-na');
+  const arrows = document.getElementById('flex-arrows');
+  const d1 = document.getElementById('flex-desc-1');
+  const d2 = document.getElementById('flex-desc-2');
+  const dc = document.getElementById('flex-desc-case');
+
+  if (!btnHog || !btnSag || !wave || !hull || !na || !arrows) return;
+
+  if (mode === 'hogging') {
+    btnHog.classList.add('is-active');
+    btnSag.classList.remove('is-active');
+    if (title) title.textContent = `Hogging: Crista a Meia-Nau ou Carga nas Extremidades`;
+    if (sub) sub.textContent = `A região central arqueia para cima em relação às pontas — o convés alonga sob tração e o fundo encurta sob compressão`;
+    if (diagLabel) diagLabel.textContent = `Esquema Deformado · Modo Hogging (M < 0 na convenção da balsa)`;
+    wave.setAttribute('d', `M 15,150 Q 130,185 240,105 Q 350,185 465,150`);
+    hull.setAttribute('d', `M 55,95 Q 240,65 425,95 L 410,165 Q 240,135 70,165 Z`);
+    na.setAttribute('d', `M 62,135 Q 240,105 418,135`);
+    arrows.innerHTML = `
+      <line x1="185" y1="68" x2="145" y2="68" class="s-d4"/>
+      <polygon points="145,68 153,64 153,72" class="f-d4"/>
+      <line x1="295" y1="68" x2="335" y2="68" class="s-d4"/>
+      <polygon points="335,68 327,64 327,72" class="f-d4"/>
+      <text x="195" y="55" class="svg-txt">CONVÉS: TRAÇÃO (+)</text>
+      <line x1="150" y1="168" x2="195" y2="168" class="s-d1"/>
+      <polygon points="195,168 187,164 187,172" class="f-d1"/>
+      <line x1="330" y1="168" x2="285" y2="168" class="s-d1"/>
+      <polygon points="285,168 293,164 293,172" class="f-d1"/>
+      <text x="188" y="192" class="svg-txt">FUNDO: COMPRESSÃO (−)</text>
+    `;
+    if (d1) d1.innerHTML = `Em <strong>hogging</strong>, a onda com crista a meia-nau (ou concentração de peso nas extremidades em águas tranquilas) reduz a sustentação nas pontas. O centro flete para cima, estirando o convés e comprimindo as chapas do fundo.`;
+    if (d2) d2.innerHTML = `Risco de <strong>flambagem do fundo</strong> (compressão) e abertura de trincas por fadiga ou escoamento por <strong>tração no convés</strong>, especialmente próximo a escotilhas e descontinuidades.`;
+    if (dc) dc.innerHTML = `<strong>Caso 1 (Inicial)</strong> e <strong>Caso 3 (Carga nas extremidades)</strong> apresentam hogging dominante a meia-nau, atingindo σD = +52,692 MPa no convés no Caso 3.`;
+  } else {
+    btnSag.classList.add('is-active');
+    btnHog.classList.remove('is-active');
+    if (title) title.textContent = `Sagging: Cavado a Meia-Nau ou Carga Central Concentrada`;
+    if (sub) sub.textContent = `A região central flete para baixo — o convés encurta sob compressão (risco de flambagem) e o fundo alonga sob tração`;
+    if (diagLabel) diagLabel.textContent = `Esquema Deformado · Modo Sagging (M > 0 na convenção da balsa)`;
+    wave.setAttribute('d', `M 15,120 Q 130,90 240,170 Q 350,90 465,120`);
+    hull.setAttribute('d', `M 55,75 Q 240,108 425,75 L 410,145 Q 240,178 70,145 Z`);
+    na.setAttribute('d', `M 62,115 Q 240,148 418,115`);
+    arrows.innerHTML = `
+      <line x1="145" y1="78" x2="188" y2="78" class="s-d1"/>
+      <polygon points="188,78 180,74 180,82" class="f-d1"/>
+      <line x1="335" y1="78" x2="292" y2="78" class="s-d1"/>
+      <polygon points="292,78 300,74 300,82" class="f-d1"/>
+      <text x="180" y="65" class="svg-txt">CONVÉS: COMPRESSÃO (−)</text>
+      <line x1="195" y1="180" x2="150" y2="180" class="s-d4"/>
+      <polygon points="150,180 158,176 158,184" class="f-d4"/>
+      <line x1="285" y1="180" x2="330" y2="180" class="s-d4"/>
+      <polygon points="330,180 322,176 322,184" class="f-d4"/>
+      <text x="195" y="200" class="svg-txt">FUNDO: TRAÇÃO (+)</text>
+    `;
+    if (d1) d1.innerHTML = `Em <strong>sagging</strong>, proa e popa encontram cristas de onda enquanto meia-nau passa pelo cavado (ou tanques centrais estão carregados). O casco arqueia para baixo, comprimindo o convés e tracionando o chapeamento de fundo.`;
+    if (d2) d2.innerHTML = `Risco severo de <strong>flambagem das chapas do convés</strong> (pois chapas finas sob compressão perdem estabilidade antes de escoar) e falha por tração/fadiga nas chapas do fundo.`;
+    if (dc) dc.innerHTML = `<strong>Caso 2 (Carga central)</strong> concentra 6.000 kN no centro da balsa-tanque, invertendo o momento para <strong>+41.606,94 kN·m</strong> em sagging.`;
+  }
+}
+
+/* Slide 12: Interactive Load Cases */
+const loadCasesData = {
+  1: {
+    title: `Caso 1 (Inicial): Equilíbrio Próximo, Hogging Moderado a Meia-Nau`,
+    subtitle: `Peso qW acompanha a distribuição padrão dos tanques · Momento discreto na meia-nau`,
+    qPath: `M 45,75 L 95,55 L 155,82 L 260,72 L 365,82 L 425,55 L 475,75`,
+    mPath: `M 45,200 Q 260,210 475,200`,
+    mx: 260,
+    my: 205,
+    mLabel: `M = −3.285,06 kN·m`,
+    kpiM: `−3.285,1 kN·m`,
+    kpiMode: `Hogging moderado`,
+    kpiSig: `+3,59 MPa`,
+    kpiEta: `η ≈ 0,021 (175 MPa)`,
+    analysis: `Distribuição original próxima ao empuxo ao longo do casco. Resulta em momento fletor discreto (−3.285,06 kN·m a meia-nau), mantendo tensões longitudinais muito abaixo do limite admissível.`
+  },
+  2: {
+    title: `Caso 2 (Carga Central): Inversão para Sagging Acentuado (+41.606,94 kN·m)`,
+    subtitle: `Transferência de 6.000 kN das extremidades para os pares centrais · Binários de ±44.892 kN·m`,
+    qPath: `M 45,75 L 95,40 L 165,58 L 260,115 L 355,58 L 425,40 L 475,75`,
+    mPath: `M 45,200 Q 260,122 475,200`,
+    mx: 260,
+    my: 161,
+    mLabel: `M = +41.606,94 kN·m`,
+    kpiM: `+41.606,9 kN·m`,
+    kpiMode: `Sagging acentuado`,
+    kpiSig: `−45,51 MPa`,
+    kpiEta: `η ≈ 0,260 (convés compr.)`,
+    analysis: `Com 6.000 kN concentrados nos tanques centrais, o peso local supera fortemente o empuxo no centro (q < 0) enquanto sobra empuxo nas extremidades. O casco flete para baixo (sagging), comprimindo o convés.`
+  },
+  3: {
+    title: `Caso 3 (Extremidades): Máximo Hogging e Maior Tração no Convés (+52,692 MPa)`,
+    subtitle: `Transferência inversa de 6.000 kN para as extremidades · Pico em x = 37,444 m`,
+    qPath: `M 45,75 L 95,112 L 165,90 L 260,38 L 355,90 L 425,112 L 475,75`,
+    mPath: `M 45,200 Q 260,262 475,200`,
+    mx: 260,
+    my: 231,
+    mLabel: `M = −48.177 kN·m (pico)`,
+    kpiM: `−48.177 kN·m`,
+    kpiMode: `Hogging severo (x=37,444 m)`,
+    kpiSig: `+52,692 MPa`,
+    kpiEta: `η ≈ 0,301 (175 MPa)`,
+    analysis: `A transferência de 6.000 kN para os pares extremos cria forte excesso de peso nas pontas e excesso de empuxo no centro. Produz o maior hogging e a maior tensão longitudinal de tração no convés (+52,692 MPa).`
+  }
+};
+
+function selectLoadCase(c) {
+  const data = loadCasesData[c];
+  if (!data) return;
+
+  [1, 2, 3].forEach((n) => {
+    const b = document.getElementById(`btn-case-${n}`);
+    if (b) b.classList.toggle('is-active', n === c);
+  });
+
+  const t = document.getElementById('case-title');
+  const s = document.getElementById('case-subtitle');
+  const qp = document.getElementById('curve-q');
+  const mp = document.getElementById('curve-m');
+  const mk = document.getElementById('marker-m');
+  const ml = document.getElementById('label-m-peak');
+  const km = document.getElementById('case-kpi-m');
+  const kmode = document.getElementById('case-kpi-mode');
+  const ksig = document.getElementById('case-kpi-sig');
+  const keta = document.getElementById('case-kpi-eta');
+  const ana = document.getElementById('case-analysis');
+
+  if (t) t.textContent = data.title;
+  if (s) s.textContent = data.subtitle;
+  if (qp) qp.setAttribute('d', data.qPath);
+  if (mp) mp.setAttribute('d', data.mPath);
+  if (mk) {
+    mk.setAttribute('cx', String(data.mx));
+    mk.setAttribute('cy', String(data.my));
+  }
+  if (ml) {
+    ml.textContent = data.mLabel;
+    ml.setAttribute('y', String(data.my + (c === 2 ? -12 : 18)));
+  }
+  if (km) km.textContent = data.kpiM;
+  if (kmode) kmode.textContent = data.kpiMode;
+  if (ksig) ksig.textContent = data.kpiSig;
+  if (keta) keta.textContent = data.kpiEta;
+  if (ana) ana.textContent = data.analysis;
+}
+
+/* Slide 14: Interactive ZD Improvement Simulator */
+function updateZdSim(gainPctStr) {
+  const gain = Number(gainPctStr) || 0;
+  const baseSigma = 52.692;
+  const admSigma = 175.0;
+  const newSigma = baseSigma / (1 + gain / 100);
+  const newEta = newSigma / admSigma;
+  const newFs = admSigma / newSigma;
+
+  const gainEl = document.getElementById('zd-gain-val');
+  const sigEl = document.getElementById('sim-sigma-d');
+  const etaEl = document.getElementById('sim-eta');
+  const fsEl = document.getElementById('sim-fs');
+
+  if (gainEl) gainEl.textContent = `+${gain}%`;
+  if (sigEl) sigEl.textContent = `+${newSigma.toFixed(2).replace('.', ',')} MPa`;
+  if (etaEl) etaEl.textContent = newEta.toFixed(3).replace('.', ',');
+  if (fsEl) fsEl.textContent = `FS aparente: ${newFs.toFixed(2).replace('.', ',')}`;
+}
+
+/* Initialize */
+updateSlideUI();
+if (window.lucide && typeof window.lucide.createIcons === 'function') {
+  window.lucide.createIcons();
+}
+</script>
+</body>
+</html>
